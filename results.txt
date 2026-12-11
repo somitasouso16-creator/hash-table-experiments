@@ -1,0 +1,51 @@
+HASH TABLE EXPERIMENTS   (m = 1048576 slots, 1000000 lookups per test, best of 3 runs)
+
+EXPERIMENT A: collision resolution (random keys, multiplication hash)
+  table     load   insert    hit    miss | probes: insert   hit   miss | bytes/key
+                   (ns)      (ns)   (ns) |
+  chaining  0.5     22.8    44.9    39.8 |           1.00   2.25   1.50 |     16.0
+  chaining  0.7     21.2    57.5    47.1 |           1.00   2.35   1.70 |     13.7
+  chaining  0.9     28.4    97.3    88.9 |           1.00   2.45   1.90 |     12.4
+  linear    0.5     19.8    20.5    30.7 |           1.50   1.50   2.49 |      8.0
+  linear    0.7     23.1    26.7    44.3 |           2.18   2.18   6.10 |      5.7
+  linear    0.9     31.1    40.5   139.3 |           5.53   5.50  49.98 |      4.4
+  (hit = lookup of a key that is in the table, miss = lookup of a key that is not)
+
+EXPERIMENT B: hash function design (linear probing)
+  hash function            keys              load   insert    hit    miss | probes: hit   miss
+                                                    (ns)     (ns)   (ns) |
+  division (key mod m)     random keys       0.5     19.2    23.6    31.4 |         1.50   2.49
+  division (key mod m)     random keys       0.7     25.2    28.2    45.9 |         2.17   6.03
+  division (key mod m)     random keys       0.9     32.5    41.2   144.8 |         5.57  51.28
+  multiplication (Knuth)   random keys       0.5     21.1    24.1    33.3 |         1.50   2.49
+  multiplication (Knuth)   random keys       0.7     24.2    31.5    54.9 |         2.17   6.10
+  multiplication (Knuth)   random keys       0.9     31.7    38.7   154.1 |         5.52  49.98
+  murmur3 mixer            random keys       0.5     33.8    41.3    48.2 |         1.50   2.50
+  murmur3 mixer            random keys       0.7     27.2    29.7    50.9 |         2.18   6.12
+  murmur3 mixer            random keys       0.9     35.9    42.9   147.8 |         5.57  52.53
+  division (key mod m)     multiples of 16   0.5     12.3    42.5    22.5 |         4.50   9.00
+  division (key mod m)     multiples of 16   0.7     14.4    44.4    28.8 |         6.11  12.20
+  division (key mod m)     multiples of 16   0.9     16.8    63.0    41.7 |         7.71  15.39
+  multiplication (Knuth)   multiples of 16   0.5     10.8    15.5    11.9 |         1.00   1.46
+  multiplication (Knuth)   multiples of 16   0.7      9.0    15.2    14.6 |         1.04   2.03
+  multiplication (Knuth)   multiples of 16   0.9     15.0    28.6    36.4 |         1.77   6.47
+  murmur3 mixer            multiples of 16   0.5     22.4    32.7    38.5 |         1.50   2.50
+  murmur3 mixer            multiples of 16   0.7     31.6    41.9    56.0 |         2.17   6.10
+  murmur3 mixer            multiples of 16   0.9     36.0    43.5   158.1 |         5.54  50.69
+
+EXPERIMENT C: resizing (linear probing, starts with 16 slots, doubles when load > max)
+  keys N    max   final slots  size(MB)  resizes  insert(ns)  hit probes  final load
+  300000   0.50     1048576       4.0        16         79.0          1.20       0.286
+  300000   0.70      524288       2.0        15         50.6          1.67       0.572
+  300000   0.90      524288       2.0        15         62.9          1.67       0.572
+
+  600000   0.50     2097152       8.0        17         84.4          1.20       0.286
+  600000   0.70     1048576       4.0        16         54.5          1.67       0.572
+  600000   0.90     1048576       4.0        16         65.8          1.67       0.572
+
+  900000   0.50     2097152       8.0        17         70.2          1.38       0.429
+  900000   0.70     2097152       8.0        17         76.1          1.38       0.429
+  900000   0.90     1048576       4.0        16         64.4          4.03       0.858
+
+(insert time includes all the resizing work; 'size' counts 4 bytes per slot)
+checksum (ignore): 81000000
